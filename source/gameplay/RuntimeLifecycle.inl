@@ -617,6 +617,11 @@ inline void Manager::ResetPointers( void )
 inline bool Manager::BeginSystemLoad( Fieldmap* pFieldmap, MyRenderingPipeLine* pRenderingPipeLine, BaseCollisionScene* pTerrainGroundScene )
 {
 #if FOLLOWER_CARRIER_DEDICATED_ARENA
+  if( Gen7Follower3gx::IsCompactArena() && !GetFollowerWorkHeap() )
+  {
+    SuppressLoadAttempts( DIAGNOSTIC_LOAD_FAILURE_PARENT_HEAP_MISSING );
+    return false;
+  }
   const u32 capacity=Gen7Follower3gx::GetFollowerArenaCapacity();
   ConfigureRemoteReplicas(static_cast<gfl2::heap::HeapBase*>(Follower3gx_GetDedicatedArenaHeap()),
     capacity>1 ? capacity-1 : 0);

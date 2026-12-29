@@ -2,6 +2,10 @@
 namespace Gen7Follower3gx {
 const unsigned int FollowerArenaSize=6U*1024U*1024U;
 const unsigned int FollowerArenaReserve=8U*1024U*1024U;
+// One 0x378000-byte follower heap plus parent heap overhead and transient data.
+// Decompression uses the game's file-read heap in this mode.
+const unsigned int CompactArenaSize=3840U*1024U;
+const unsigned int CompactArenaReserve=512U*1024U;
 inline unsigned int FollowerArenaSizeForCount(unsigned int count)
 { return FollowerArenaSize+(count-1U)*4U*1024U*1024U; }
 inline bool CanReserveFollowerArena(unsigned int freeBytes, unsigned int size=FollowerArenaSize)

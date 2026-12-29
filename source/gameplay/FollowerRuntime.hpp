@@ -395,6 +395,11 @@ inline const pml::pokepara::PokemonParam* FindFirstValidPartyPokemon(
 inline gfl2::heap::HeapBase* GetFollowerWorkHeap()
 {
 #if FOLLOWER_CARRIER_DEDICATED_ARENA
+  // Keep the full model heap. Only temporary loader buffers use the file-read heap.
+  if( Gen7Follower3gx::IsCompactArena() )
+  {
+    return gfl2::heap::Manager::GetHeapByHeapId( HEAPID_FILEREAD );
+  }
   return static_cast<gfl2::heap::HeapBase*>(Follower3gx_GetDedicatedArenaHeap());
 #else
   return gfl2::heap::Manager::GetHeapByHeapId( HEAPID_FILEREAD );

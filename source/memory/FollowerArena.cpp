@@ -519,7 +519,14 @@ bool EnsureFollowerArena()
   unsigned int capacity=GetPartyFollowerSettings().count;
   while (capacity>1 && !CanReserveFollowerArena(freeBefore,FollowerArenaSizeForCount(capacity))) --capacity;
   arenaSize=FollowerArenaSizeForCount(capacity);
-  if (!CanReserveFollowerArena(freeBefore,arenaSize)) { Report("Insufficient free application RAM",freeBefore); return false; }
+  if (!CanReserveFollowerArena(freeBefore,arenaSize)) {
+    if (freeBefore < CompactArenaSize + CompactArenaReserve) {
+      Report("Insufficient free application RAM",freeBefore);
+      return false;
+    }
+    capacity=1;
+    arenaSize=CompactArenaSize;
+  }
   if (!CTRPluginFramework::Process::CheckAddress(0x001049a8U,MEMPERM_READ|MEMPERM_EXECUTE) ||
       !CTRPluginFramework::Process::CheckAddress(0x001049acU,MEMPERM_READ|MEMPERM_EXECUTE) ||
       *reinterpret_cast<volatile u32*>(0x001049a8U)!=0xe92d4010U ||
@@ -550,6 +557,7 @@ bool EnsureFollowerArena()
     backend.registration.registeredSize,static_cast<u32>(backend.allocationResult));
   return arenaHeap!=NULL;
 }
+bool IsCompactArena() { return arenaHeap && arenaSize==CompactArenaSize; }
 const char* GetFollowerArenaStatus() { return arenaStatus; }
 unsigned int GetFollowerArenaCapacity() { return arenaCapacity; }
 }

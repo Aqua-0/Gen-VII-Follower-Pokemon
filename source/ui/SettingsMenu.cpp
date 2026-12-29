@@ -1052,8 +1052,10 @@ void EditPartyFollowers(CTRPluginFramework::MenuEntry*)
     for (unsigned int i=0;i<PartyFollowerMaximum;++i)
       options.push_back(std::string(i ? "Extra follower " : "Main follower ")+std::to_string(i+1)+": "+
         (settings.slots[i] ? "Party slot "+std::to_string(settings.slots[i]) : "Automatic"));
-    CTRPluginFramework::Keyboard keyboard("Party followers - capacity this session: "+
-      std::to_string(GetFollowerArenaCapacity())+"\nChanges save immediately. B: back.",options);
+    CTRPluginFramework::Keyboard keyboard("Party followers - capacity: "+
+      std::to_string(GetFollowerArenaCapacity())+
+      (IsCompactArena() ? " (low memory)" : "")+"\n"+
+      (GetFollowerArenaCapacity() ? "Changes save immediately. B: back." : GetFollowerArenaStatus()),options);
     keyboard.ChangeSelectedEntry(selected);
     const int action=keyboard.Open();
     if (action<0) return;

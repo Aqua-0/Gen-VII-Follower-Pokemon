@@ -4,6 +4,7 @@
 
 #include <CTRPluginFramework/System/Hook.hpp>
 #include <CTRPluginFramework/System/Process.hpp>
+#include <CTRPluginFramework/System/System.hpp>
 
 #include "CroModule.hpp"
 #include "DiagnosticEffectModule.hpp"
@@ -197,6 +198,14 @@ bool InitializePluginRuntime()
   FOLLOWER_3GX_TRACE_VALUE("title high", static_cast<u32>(titleId >> 32));
   FOLLOWER_3GX_TRACE_VALUE("version", version);
   g_Profile = SelectGameProfile(titleId, version);
+  // An extracted update can still report the base title version in Azahar.
+  if (g_Profile && version <= 31 && g_Profile->family == GameFamily::Ultra &&
+      CTRPluginFramework::System::IsCitra() &&
+      !ValidateLifecycleFunction(g_Profile->lifecycle.startModuleAddress,
+                                 g_Profile->lifecycle.startModuleInstructions))
+  {
+    g_Profile = SelectGameProfile(titleId, 2080);
+  }
   if (!g_Profile)
   {
     FOLLOWER_3GX_TRACE("profile selection failed");
